@@ -110,18 +110,18 @@ impl Widget for Led {
 
         // Filled circle (main body)
         let circle = Circle::new(Point::new(cx, cy), r);
-        painter.fill(&circle, color).fill_rule(Fill::NonZero).draw();
+        painter.fill(circle, color).fill_rule(Fill::NonZero).draw();
 
         // Border circle
         let border_stroke = xilem::masonry::kurbo::Stroke::new(0.5);
-        painter.stroke(&circle, &border_stroke, BORDER_COLOR).draw();
+        painter.stroke(circle, &border_stroke, BORDER_COLOR).draw();
 
         // Light spot (white highlight dot for 3D shading effect)
         // Positioned at upper-left of the circle to simulate a light source
         let highlight = Circle::new(Point::new(cx - r * 0.3, cy - r * 0.3), r * 0.25);
         let highlight_color = Color::from_rgba8(0xFF, 0xFF, 0xFF, 0x60); // semi-transparent white
         painter
-            .fill(&highlight, highlight_color)
+            .fill(highlight, highlight_color)
             .fill_rule(Fill::NonZero)
             .draw();
     }

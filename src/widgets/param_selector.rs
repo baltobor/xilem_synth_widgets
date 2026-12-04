@@ -113,7 +113,7 @@ impl ParamSelector {
         match self.label_align {
             LabelAlign::Left => true,
             LabelAlign::Right => false,
-            LabelAlign::Alternating => index % 2 == 0,
+            LabelAlign::Alternating => index.is_multiple_of(2),
         }
     }
 
@@ -156,12 +156,12 @@ impl Widget for ParamSelector {
         }
         if let PointerEvent::Up(PointerButtonEvent { state, .. }) = event {
             let pos = ctx.local_position(state.position);
-            if let Some(idx) = self.hit_test(pos, ctx.content_box().size()) {
-                if self.selected != idx {
-                    self.selected = idx;
-                    ctx.submit_action::<usize>(idx);
-                    ctx.request_render();
-                }
+            if let Some(idx) = self.hit_test(pos, ctx.content_box().size())
+                && self.selected != idx
+            {
+                self.selected = idx;
+                ctx.submit_action::<usize>(idx);
+                ctx.request_render();
             }
         }
     }

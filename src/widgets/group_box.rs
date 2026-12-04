@@ -367,10 +367,11 @@ impl Widget for GroupBox {
         // When fill is enabled and the parent offers explicit space via
         // FitContent, claim all of it. MinContent and MaxContent fall through
         // to natural-size measurement so the widget still has a valid minimum.
-        if self.fill && axis == Axis::Vertical {
-            if let LenReq::FitContent(space) = len_req {
-                return space;
-            }
+        if self.fill
+            && axis == Axis::Vertical
+            && let LenReq::FitContent(space) = len_req
+        {
+            return space;
         }
 
         match axis {

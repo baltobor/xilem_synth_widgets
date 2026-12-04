@@ -171,27 +171,24 @@ impl Widget for Knob {
                 self.drag_start_value = self.value;
             }
             PointerEvent::Move(PointerUpdate { current, .. }) => {
-                if ctx.is_active() {
-                    if let Some(start_y) = self.drag_start_y {
-                        let pos = ctx.local_position(current.position);
-                        let dy = start_y - pos.y;
-                        let sensitivity = 0.005;
-                        let range = self.max - self.min;
-                        let new_val =
-                            self.quantize(self.drag_start_value + dy * sensitivity * range);
-                        if (self.value - new_val).abs() > f64::EPSILON {
-                            self.value = new_val;
-                            ctx.submit_action::<f64>(self.value);
-                            ctx.request_render();
-                        }
+                if ctx.is_active()
+                    && let Some(start_y) = self.drag_start_y
+                {
+                    let pos = ctx.local_position(current.position);
+                    let dy = start_y - pos.y;
+                    let sensitivity = 0.005;
+                    let range = self.max - self.min;
+                    let new_val = self.quantize(self.drag_start_value + dy * sensitivity * range);
+                    if (self.value - new_val).abs() > f64::EPSILON {
+                        self.value = new_val;
+                        ctx.submit_action::<f64>(self.value);
+                        ctx.request_render();
                     }
                 }
             }
-            PointerEvent::Up(..) => {
-                if ctx.is_active() {
-                    ctx.release_pointer();
-                    self.drag_start_y = None;
-                }
+            PointerEvent::Up(..) if ctx.is_active() => {
+                ctx.release_pointer();
+                self.drag_start_y = None;
             }
             _ => {}
         }

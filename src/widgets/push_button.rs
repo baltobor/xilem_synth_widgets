@@ -26,9 +26,14 @@ const BUTTON_RADIUS: f64 = 8.0;
 ///
 /// When active, shows a lit color. When inactive, shows a dark state.
 /// Clicking toggles the state and emits a `bool` action.
+///
+/// In push-only (momentary) mode it does not toggle: it emits `true` when
+/// pressed and `false` when released.
 pub struct PushButton {
     active: bool,
     lit_color: Color,
+    /// Momentary mode: `true` while held, `false` on release.
+    push_only: bool,
 }
 
 impl PushButton {
@@ -36,7 +41,18 @@ impl PushButton {
         Self {
             active,
             lit_color: DEFAULT_TINT,
+            push_only: false,
         }
+    }
+
+    /// Enable momentary (push-only) behaviour.
+    pub fn with_push_only(mut self, push_only: bool) -> Self {
+        self.push_only = push_only;
+        self
+    }
+
+    pub fn set_push_only(this: &mut WidgetMut<'_, Self>, push_only: bool) {
+        this.widget.push_only = push_only;
     }
 
     pub fn with_tint(mut self, color: Color) -> Self {
@@ -69,6 +85,28 @@ impl Widget for PushButton {
         if ctx.is_disabled() {
             return;
         }
+        if self.push_only {
+            match event {
+                PointerEvent::Down(..) => {
+                    ctx.capture_pointer();
+                    if !self.active {
+                        self.active = true;
+                        ctx.submit_action::<bool>(true);
+                        ctx.request_render();
+                    }
+                }
+                PointerEvent::Up(..) | PointerEvent::Cancel(..) => {
+                    if self.active {
+                        self.active = false;
+                        ctx.submit_action::<bool>(false);
+                        ctx.request_render();
+                    }
+                    ctx.release_pointer();
+                }
+                _ => {}
+            }
+            return;
+        }
         match event {
             PointerEvent::Down(..) => {
                 ctx.capture_pointer();
@@ -92,12 +130,17 @@ impl Widget for PushButton {
 
     fn register_children(&mut self, _ctx: &mut RegisterCtx<'_>) {}
 
-    fn update(
-        &mut self,
-        _ctx: &mut UpdateCtx<'_>,
-        _props: &mut PropertiesMut<'_>,
-        _event: &Update,
-    ) {
+    fn update(&mut self, ctx: &mut UpdateCtx<'_>, _props: &mut PropertiesMut<'_>, event: &Update) {
+        // A held momentary button must not stay stuck "on" if the pointer
+        // capture is lost (e.g. the window loses focus mid-press).
+        if self.push_only
+            && self.active
+            && let Update::ActiveChanged(false) = event
+        {
+            self.active = false;
+            ctx.submit_action::<bool>(false);
+            ctx.request_render();
+        }
     }
 
     fn measure(

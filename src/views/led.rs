@@ -65,10 +65,10 @@ where
         if prev.active != self.active {
             LedWidget::set_active(&mut element, self.active);
         }
-        if prev.tint != self.tint {
-            if let Some(c) = self.tint {
-                LedWidget::set_tint(&mut element, c);
-            }
+        if prev.tint != self.tint
+            && let Some(c) = self.tint
+        {
+            LedWidget::set_tint(&mut element, c);
         }
     }
 

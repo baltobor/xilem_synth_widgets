@@ -84,10 +84,10 @@ where
         if prev.min_db != self.min_db || prev.max_db != self.max_db {
             FaderWidget::set_range(&mut element, self.min_db, self.max_db);
         }
-        if prev.tint != self.tint {
-            if let Some(c) = self.tint {
-                FaderWidget::set_tint(&mut element, c);
-            }
+        if prev.tint != self.tint
+            && let Some(c) = self.tint
+        {
+            FaderWidget::set_tint(&mut element, c);
         }
     }
 

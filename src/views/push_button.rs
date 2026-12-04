@@ -16,6 +16,7 @@ pub struct PushButton<F> {
     active: bool,
     on_toggle: F,
     tint: Option<xilem::Color>,
+    push_only: bool,
 }
 
 /// Create a push button (boolean toggle).
@@ -27,12 +28,21 @@ pub fn push_button<State, Action>(
         active,
         on_toggle,
         tint: None,
+        push_only: false,
     }
 }
 
 impl<F> PushButton<F> {
     pub fn tint(mut self, color: xilem::Color) -> Self {
         self.tint = Some(color);
+        self
+    }
+
+    /// Momentary mode: instead of toggling, `on_toggle` gets `true` when the
+    /// button is pressed and `false` when it is released. The button is lit
+    /// only while held. Two of these side by side make a prev/next stepper.
+    pub fn push_only(mut self) -> Self {
+        self.push_only = true;
         self
     }
 }
@@ -49,7 +59,7 @@ where
     type ViewState = ();
 
     fn build(&self, ctx: &mut ViewCtx, _: &mut State) -> (Self::Element, Self::ViewState) {
-        let mut w = ButtonWidget::new(self.active);
+        let mut w = ButtonWidget::new(self.active).with_push_only(self.push_only);
         if let Some(c) = self.tint {
             w = w.with_tint(c);
         }
@@ -65,13 +75,16 @@ where
         mut element: Mut<'_, Self::Element>,
         _: &mut State,
     ) {
+        if prev.push_only != self.push_only {
+            ButtonWidget::set_push_only(&mut element, self.push_only);
+        }
         if prev.active != self.active {
             ButtonWidget::set_active(&mut element, self.active);
         }
-        if prev.tint != self.tint {
-            if let Some(c) = self.tint {
-                ButtonWidget::set_tint(&mut element, c);
-            }
+        if prev.tint != self.tint
+            && let Some(c) = self.tint
+        {
+            ButtonWidget::set_tint(&mut element, c);
         }
     }
 

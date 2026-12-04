@@ -2,7 +2,7 @@
 
 Synthesizer-style UI widgets for [Xilem](https://github.com/linebender/xilem): knobs, faders, oscilloscope, and more.
 
-A collection of audio/synth-themed controls designed for music applications, built on [Xilem](https://github.com/linebender/xilem) 0.4.0
+A collection of audio/synth-themed controls designed for music applications, built on [Xilem](https://github.com/linebender/xilem) 0.5.0
 
 <img width="802" height="385" alt="XilemSynthWidgetsArch" src="https://github.com/user-attachments/assets/fc890b15-2c6d-4ad0-8915-830a8678edad" />
 
@@ -76,6 +76,25 @@ push_button(state.enabled, |s: &mut State, v| s.enabled = v)
     .tint(color)
 ```
 
+Call `.push_only()` for a momentary button: instead of toggling, `on_toggle`
+gets `true` when pressed and `false` when released, and the button is lit only
+while held. Two side by side make a prev/next stepper:
+
+```rust
+flex_row((
+    push_button(state.prev_held, |s: &mut State, v| {
+        s.prev_held = v;
+        if v { s.preset = s.preset.saturating_sub(1); }
+    })
+    .push_only(),
+    push_button(state.next_held, |s: &mut State, v| {
+        s.next_held = v;
+        if v { s.preset += 1; }
+    })
+    .push_only(),
+))
+```
+
 ### Group Box
 Labeled container for grouping controls.
 
@@ -105,7 +124,7 @@ scope(Some(source))
 
 ## Example
 
-See `examples/demo.rs` for a complete synthesizer demo with audio output.
+See `examples/demo/main.rs` for a complete synthesizer demo with audio output.
 
 ```sh
 cargo run --example demo

@@ -102,10 +102,10 @@ where
         if prev.min != self.min || prev.max != self.max {
             KnobWidget::set_range(&mut element, self.min, self.max);
         }
-        if prev.tint != self.tint {
-            if let Some(c) = self.tint {
-                KnobWidget::set_tint(&mut element, c);
-            }
+        if prev.tint != self.tint
+            && let Some(c) = self.tint
+        {
+            KnobWidget::set_tint(&mut element, c);
         }
     }
 

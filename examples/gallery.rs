@@ -46,6 +46,9 @@ const SKY: Color = Color::from_rgb8(0x70, 0xC0, 0xE8);
 
 // ── state ───────────────────────────────────────────────────────────────
 
+/// Number of presets the prev/next stepper cycles through.
+const PRESET_COUNT: usize = 8;
+
 struct GalleryState {
     phase: f64,
     scope_source: ScopeSource,
@@ -58,6 +61,9 @@ struct GalleryState {
     fader_val: f64,
     selector_idx: usize,
     bool_idx: usize,
+    preset: usize,
+    prev_held: bool,
+    next_held: bool,
     push_a: bool,
     push_b: bool,
     push_c: bool,
@@ -103,6 +109,9 @@ impl GalleryState {
             fader_val: -12.0,
             selector_idx: 0,
             bool_idx: 0,
+            preset: 0,
+            prev_held: false,
+            next_held: false,
             push_a: false,
             push_b: true,
             push_c: false,
@@ -353,12 +362,41 @@ fn app_logic(state: &mut GalleryState) -> impl WidgetView<GalleryState> + use<> 
                                 .gap(2.0.px()),
                             ))
                             .gap(6.0.px()),
+                            // Momentary push buttons as a prev/next stepper
+                            flex_row((
+                                flex_col((
+                                    push_button(state.prev_held, |s: &mut GalleryState, v| {
+                                        s.prev_held = v;
+                                        if v {
+                                            s.preset = (s.preset + PRESET_COUNT - 1) % PRESET_COUNT;
+                                        }
+                                    })
+                                    .push_only(),
+                                    label("Prev").text_size(9.0).color(DIM),
+                                ))
+                                .gap(2.0.px()),
+                                flex_col((
+                                    push_button(state.next_held, |s: &mut GalleryState, v| {
+                                        s.next_held = v;
+                                        if v {
+                                            s.preset = (s.preset + 1) % PRESET_COUNT;
+                                        }
+                                    })
+                                    .push_only(),
+                                    label("Next").text_size(9.0).color(DIM),
+                                ))
+                                .gap(2.0.px()),
+                                label(format!("Preset {}", state.preset + 1))
+                                    .text_size(10.0)
+                                    .color(TEXT),
+                            ))
+                            .gap(6.0.px()),
                             FlexSpacer::Fixed(4.0.px()),
                             // LEDs
                             flex_row((
                                 led(led_phase < 1.0),
-                                led(led_phase >= 1.0 && led_phase < 2.0).tint(TEAL),
-                                led(led_phase >= 2.0 && led_phase < 3.0).tint(SKY),
+                                led((1.0..2.0).contains(&led_phase)).tint(TEAL),
+                                led((2.0..3.0).contains(&led_phase)).tint(SKY),
                                 led(led_phase >= 3.0).tint(ROSE),
                             ))
                             .gap(4.0.px()),

@@ -173,11 +173,6 @@ impl DspHandle {
         self.scope_source.clone()
     }
 
-    /// Whether the audio stream is currently active.
-    pub fn is_running(&self) -> bool {
-        self.stream.is_some()
-    }
-
     /// Stop the audio stream.
     pub fn stop(&mut self) {
         self.stream = None;

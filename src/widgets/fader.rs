@@ -147,29 +147,27 @@ impl Widget for Fader {
                 self.drag_start_value = self.value;
             }
             PointerEvent::Move(PointerUpdate { current, .. }) => {
-                if ctx.is_active() {
-                    if let Some(start_y) = self.drag_start_y {
-                        let pos = ctx.local_position(current.position);
-                        let height = ctx.content_box().height();
-                        let (top, bottom) = Self::track_range(height);
-                        let dy = start_y - pos.y;
-                        let range = bottom - top;
-                        let delta = dy / range;
-                        let new_val = (self.drag_start_value + delta).clamp(0.0, 1.0);
-                        if (self.value - new_val).abs() > f64::EPSILON {
-                            self.value = new_val;
-                            let db = self.current_db();
-                            ctx.submit_action::<f64>(db);
-                            ctx.request_render();
-                        }
+                if ctx.is_active()
+                    && let Some(start_y) = self.drag_start_y
+                {
+                    let pos = ctx.local_position(current.position);
+                    let height = ctx.content_box().height();
+                    let (top, bottom) = Self::track_range(height);
+                    let dy = start_y - pos.y;
+                    let range = bottom - top;
+                    let delta = dy / range;
+                    let new_val = (self.drag_start_value + delta).clamp(0.0, 1.0);
+                    if (self.value - new_val).abs() > f64::EPSILON {
+                        self.value = new_val;
+                        let db = self.current_db();
+                        ctx.submit_action::<f64>(db);
+                        ctx.request_render();
                     }
                 }
             }
-            PointerEvent::Up(..) => {
-                if ctx.is_active() {
-                    ctx.release_pointer();
-                    self.drag_start_y = None;
-                }
+            PointerEvent::Up(..) if ctx.is_active() => {
+                ctx.release_pointer();
+                self.drag_start_y = None;
             }
             _ => {}
         }

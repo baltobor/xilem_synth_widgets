@@ -254,22 +254,32 @@ impl Scope {
         match self.trigger_mode {
             TriggerMode::RisingEdge => {
                 let mut armed = false;
-                for i in search_start..search_end {
-                    if samples[i] < -threshold {
+                for (i, &s) in samples
+                    .iter()
+                    .enumerate()
+                    .take(search_end)
+                    .skip(search_start)
+                {
+                    if s < -threshold {
                         armed = true;
                     }
-                    if armed && samples[i] > threshold {
+                    if armed && s > threshold {
                         return i;
                     }
                 }
             }
             TriggerMode::FallingEdge => {
                 let mut armed = false;
-                for i in search_start..search_end {
-                    if samples[i] > threshold {
+                for (i, &s) in samples
+                    .iter()
+                    .enumerate()
+                    .take(search_end)
+                    .skip(search_start)
+                {
+                    if s > threshold {
                         armed = true;
                     }
-                    if armed && samples[i] < -threshold {
+                    if armed && s < -threshold {
                         return i;
                     }
                 }
@@ -278,6 +288,12 @@ impl Scope {
 
         // Fallback: center of available data
         half.min(samples.len().saturating_sub(1))
+    }
+}
+
+impl Default for Scope {
+    fn default() -> Self {
+        Self::new()
     }
 }
 
@@ -301,10 +317,10 @@ impl Widget for Scope {
         _interval: u64,
     ) {
         if let Some(ref source) = self.source {
-            if let Some(buf) = source.poll() {
-                if self.ingest_buffer(&buf) {
-                    ctx.request_render();
-                }
+            if let Some(buf) = source.poll()
+                && self.ingest_buffer(&buf)
+            {
+                ctx.request_render();
             }
             ctx.request_anim_frame();
         }

@@ -82,10 +82,10 @@ where
         if prev.labels != self.labels {
             SelectorWidget::set_labels(&mut element, self.labels.clone());
         }
-        if prev.tint != self.tint {
-            if let Some(c) = self.tint {
-                SelectorWidget::set_tint(&mut element, c);
-            }
+        if prev.tint != self.tint
+            && let Some(c) = self.tint
+        {
+            SelectorWidget::set_tint(&mut element, c);
         }
     }
 

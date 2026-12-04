@@ -218,7 +218,7 @@ impl Widget for LevelMeter {
         // Background
         let bg_rect = Rect::new(0.0, 0.0, size.width, size.height);
         painter
-            .fill(&bg_rect, BG_COLOR)
+            .fill(bg_rect, BG_COLOR)
             .fill_rule(Fill::NonZero)
             .draw();
 
@@ -251,7 +251,7 @@ impl Widget for LevelMeter {
 
                 if let Some(color) = tint_color {
                     let r = Rect::new(0.0, 0.0, fill_w, size.height);
-                    painter.fill(&r, color).fill_rule(Fill::NonZero).draw();
+                    painter.fill(r, color).fill_rule(Fill::NonZero).draw();
                 } else {
                     let thresh_x = threshold_norm * size.width;
                     let zero_x = zero_norm * size.width;
@@ -259,20 +259,20 @@ impl Widget for LevelMeter {
                     let green_right = fill_w.min(thresh_x);
                     if green_right > 0.0 {
                         let r = Rect::new(0.0, 0.0, green_right, size.height);
-                        painter.fill(&r, GREEN).fill_rule(Fill::NonZero).draw();
+                        painter.fill(r, GREEN).fill_rule(Fill::NonZero).draw();
                     }
                     // Orange zone
                     if fill_w > thresh_x {
                         let orange_right = fill_w.min(zero_x);
                         if orange_right > thresh_x {
                             let r = Rect::new(thresh_x, 0.0, orange_right, size.height);
-                            painter.fill(&r, ORANGE).fill_rule(Fill::NonZero).draw();
+                            painter.fill(r, ORANGE).fill_rule(Fill::NonZero).draw();
                         }
                     }
                     // Red zone
                     if fill_w > zero_x {
                         let r = Rect::new(zero_x, 0.0, fill_w, size.height);
-                        painter.fill(&r, RED).fill_rule(Fill::NonZero).draw();
+                        painter.fill(r, RED).fill_rule(Fill::NonZero).draw();
                     }
                 }
             }
@@ -282,7 +282,7 @@ impl Widget for LevelMeter {
 
                 if let Some(color) = tint_color {
                     let r = Rect::new(0.0, top, size.width, size.height);
-                    painter.fill(&r, color).fill_rule(Fill::NonZero).draw();
+                    painter.fill(r, color).fill_rule(Fill::NonZero).draw();
                 } else {
                     let thresh_y = size.height - threshold_norm * size.height;
                     let zero_y = size.height - zero_norm * size.height;
@@ -290,20 +290,20 @@ impl Widget for LevelMeter {
                     let green_top = top.max(thresh_y);
                     if green_top < size.height {
                         let r = Rect::new(0.0, green_top, size.width, size.height);
-                        painter.fill(&r, GREEN).fill_rule(Fill::NonZero).draw();
+                        painter.fill(r, GREEN).fill_rule(Fill::NonZero).draw();
                     }
                     // Orange zone
                     if top < thresh_y {
                         let orange_top = top.max(zero_y);
                         if orange_top < thresh_y {
                             let r = Rect::new(0.0, orange_top, size.width, thresh_y);
-                            painter.fill(&r, ORANGE).fill_rule(Fill::NonZero).draw();
+                            painter.fill(r, ORANGE).fill_rule(Fill::NonZero).draw();
                         }
                     }
                     // Red zone (top)
                     if top < zero_y {
                         let r = Rect::new(0.0, top, size.width, zero_y);
-                        painter.fill(&r, RED).fill_rule(Fill::NonZero).draw();
+                        painter.fill(r, RED).fill_rule(Fill::NonZero).draw();
                     }
                 }
             }

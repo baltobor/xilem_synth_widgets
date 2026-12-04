@@ -28,7 +28,7 @@ pub struct GroupBox<V> {
 }
 
 /// Create a group box with a label and child content.
-pub fn group_box<State: 'static, Action, V: WidgetView<State, Action>>(
+pub fn group_box<State: 'static, Action: 'static, V: WidgetView<State, Action>>(
     label: impl Into<String>,
     child: V,
 ) -> GroupBox<V> {
@@ -103,15 +103,15 @@ where
         if prev.label != self.label {
             GroupBoxWidget::set_label(&mut element, &self.label);
         }
-        if prev.bg_color != self.bg_color {
-            if let Some(c) = self.bg_color {
-                GroupBoxWidget::set_bg_color(&mut element, c);
-            }
+        if prev.bg_color != self.bg_color
+            && let Some(c) = self.bg_color
+        {
+            GroupBoxWidget::set_bg_color(&mut element, c);
         }
-        if prev.tint != self.tint {
-            if let Some(c) = self.tint {
-                GroupBoxWidget::set_tint(&mut element, c);
-            }
+        if prev.tint != self.tint
+            && let Some(c) = self.tint
+        {
+            GroupBoxWidget::set_tint(&mut element, c);
         }
         if prev.fill != self.fill {
             GroupBoxWidget::set_fill(&mut element, self.fill);
